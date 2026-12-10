@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+chair-archive/
+
+# Local tab captures and recovery files belong outside version control.
+session.json
+*.undo-*.json
+repair.xlsx
+bookmark-inventory/

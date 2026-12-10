@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 1024 1024">
+  <g id="rear-folder">
+    <path fill="#191d2b" d="M113 235 212 123H410L469 198H790V325H576L524 260H276L176 376V654H113Z" />
+  </g>
+  <g id="outgoing-folder-insert">
+    <path fill="#3939db" d="M212 403 304 300H503L562 373H855V493H661L609 427H380L278 542V769H212Z" />
+  </g>
+  <g id="front-folder">
+    <path fill="#191d2b" d="M313 562 399 466H588L646 538H912V900H759L611 784 457 900H313Z" />
+  </g>
+</svg>

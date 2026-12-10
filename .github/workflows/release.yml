@@ -1,0 +1,55 @@
+name: Publish TabHoard
+on:
+  push:
+    branches: [main]
+    paths: [extension/manifest.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: tabhoard-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release
+        run: |
+          python3 -m unittest discover -s tests
+          node --test tests/*.test.mjs
+      - name: Package downloads
+        run: |
+          mkdir -p dist
+          git archive --format=zip -o dist/tabhoard-extension.zip HEAD:extension
+          git archive --format=zip --prefix=tabhoard/ -o dist/tabhoard-skill.zip HEAD:skills/tabhoard
+          (cd dist && sha256sum *.zip > SHA256SUMS && sha256sum --check SHA256SUMS)
+      - name: Publish version from the Chrome manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.version | select(test("^[0-9]+([.][0-9]+){2}$"))' extension/manifest.json)
+          tag="v$version"
+          if git show-ref --quiet --verify "refs/tags/$tag"; then
+            test "$(git rev-list -1 "$tag")" = "$GITHUB_SHA" || {
+              echo "Bump the manifest version before publishing a new revision." >&2
+              exit 1
+            }
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            if [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = false ]; then
+              echo "$tag is already published."
+              exit 0
+            fi
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "TabHoard $version" \
+              --notes "Download tabhoard-extension.zip for Chrome or tabhoard-skill.zip for your assistant. See the [setup guide](https://github.com/MuscleOtter/tabhoard/blob/$tag/docs/agents.md) and [extension update instructions](https://github.com/MuscleOtter/tabhoard/blob/$tag/docs/updates.md)."
+          fi
+          gh release upload "$tag" dist/* --clobber
+          gh release edit "$tag" --draft=false --latest

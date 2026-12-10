@@ -1,0 +1,4 @@
+interface:
+  display_name: "TabHoard"
+  short_description: "Capture tabs, preview folders, and save or export links"
+  default_prompt: "Use $tabhoard to capture my tabs, preview proposed folders, and ask where to save them."

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TabHoard · Tab studio</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="icons/tabhoard.svg" alt="" />TabHoard</div>
+      <div class="controls">
+        <button id="bridge" class="plain">Connect skill…</button
+        ><button id="recovery" class="plain">Undo a save…</button
+        ><button id="routine" class="plain">Run options…</button>
+      </div>
+    </header>
+    <main>
+      <section class="top">
+        <div>
+          <h1>Open tabs</h1>
+          <p id="summary">
+            Choose the windows to capture. Review their folders here or use the
+            TabHoard skill.
+          </p>
+        </div>
+        <form id="capture-form">
+          <label for="scope">Capture from</label>
+          <div class="controls">
+            <select id="scope">
+              <option value="all">All regular windows</option>
+              <option value="current">Launch window</option></select
+            ><button class="primary">Capture tabs</button>
+          </div>
+          <label class="check small"
+            ><input id="groups" type="checkbox" checked /> Include tab group
+            names</label
+          >
+        </form>
+      </section>
+      <p id="status" role="status" aria-live="polite"></p>
+      <section id="workspace" hidden>
+        <div class="toolbar">
+          <label class="search"
+            ><span class="sr">Search captured tabs</span
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search titles, sites or folders"
+          /></label>
+          <div class="controls">
+            <select id="format" aria-label="Choose output">
+              <option value="">Choose output…</option>
+              <option value="bookmark">Chrome bookmarks</option>
+              <option value="xlsx">Excel workbook</option>
+              <option value="sheets">Google Sheets import</option>
+              <option value="json">JSON snapshot</option>
+              <option value="csv">CSV inventory</option>
+              <option value="html">Bookmark HTML</option></select
+            ><button class="primary" id="output" disabled>Continue</button>
+          </div>
+        </div>
+        <div class="board">
+          <aside>
+            <h2>Folders</h2>
+            <select id="compact-folders" aria-label="Filter by folder"></select>
+            <div id="folders"></div>
+          </aside>
+          <section class="list">
+            <div class="listhead">
+              <div>
+                <h2 id="list-title">All tabs</h2>
+                <span id="selection"></span>
+              </div>
+              <button id="rename" hidden>Rename folder</button>
+            </div>
+            <label class="check bulk"
+              ><input type="checkbox" id="select-visible" /> Select matching
+              tabs <span id="matches"></span
+            ></label>
+            <div class="row columns" aria-hidden="true">
+              <span></span><span>Tab / source</span><span>Window</span
+              ><span>Proposed folder</span>
+            </div>
+            <div id="rows"></div>
+            <nav aria-label="Tab list pages">
+              <button id="prev">Previous</button><span id="page"></span
+              ><button id="next">Next</button>
+            </nav>
+          </section>
+        </div>
+      </section>
+      <dialog id="bridge-dialog">
+        <form method="dialog">
+          <h2>Connect the skill</h2>
+          <p>Register the local helper once with this extension ID.</p>
+          <code id="setup-cmd"></code>
+          <p>
+            The connection ends after ten idle minutes or when you disconnect.
+          </p>
+          <label class="check"
+            ><input id="allow-save" type="checkbox" /> Allow bookmark
+            saving</label
+          >
+          <div class="controls">
+            <button value="cancel">Cancel</button
+            ><button type="button" id="connect" class="primary">Connect</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="undo-dialog">
+        <form method="dialog">
+          <h2>Undo a bookmark save</h2>
+          <label for="saved-runs">Saved runs</label
+          ><select id="saved-runs"></select
+          ><label for="receipt-file">Or open an exported TabHoard receipt</label
+          ><input id="receipt-file" type="file" accept=".json" />
+          <p id="undo-summary"></p>
+          <details id="undo-details">
+            <summary>Items to remove</summary>
+            <ul id="undo-items"></ul>
+          </details>
+          <div class="controls">
+            <button type="button" id="get-receipt">Export receipt</button
+            ><button type="button" id="undo-apply" disabled>
+              Undo matching items</button
+            ><button value="cancel">Close</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="routine-dialog">
+        <form method="dialog">
+          <h2>Run options</h2>
+          <p>TabHoard <span id="installed-version"></span> ·
+            <a href="https://github.com/MuscleOtter/tabhoard/blob/main/docs/updates.md"
+               target="_blank" rel="noopener noreferrer">Check for updates</a>
+          </p>
+          <p id="routine-summary"></p>
+          <label for="interval">Repeat capture</label
+          ><select id="interval">
+            <option value="0">Off</option>
+            <option value="1440">Daily</option>
+            <option value="10080">Weekly</option></select
+          ><label class="check"
+            ><input id="auto-save" type="checkbox" /> Save new links as
+            bookmarks each pass</label
+          >
+          <p id="routine-hint">
+            A preview replaces the previous scheduled preview on this device.
+          </p>
+          <label for="routine-destination" hidden>Save under</label
+          ><select
+            id="routine-destination"
+            aria-label="Recurring save location"
+            hidden
+          ></select>
+          <div class="controls">
+            <button type="button" id="set-routine">Update routine</button
+            ><button value="cancel">Close</button>
+          </div>
+          <hr />
+          <button type="button" id="last-preview" hidden>
+            Open latest preview</button
+          ><button type="button" id="get-backup">
+            Export all recovery receipts</button
+          ><label class="check"
+            ><input id="backup-ready" type="checkbox" /> I have kept any
+            receipts I need.</label
+          ><button type="button" id="uninstall">
+            Finish and remove extension…
+          </button>
+        </form>
+      </dialog>
+      <dialog id="save-dialog">
+        <form method="dialog">
+          <h2>Save bookmarks</h2>
+          <p>
+            New links will be filed into the previewed folders under the
+            location you choose.
+          </p>
+          <label for="destination">Bookmark location</label
+          ><select id="destination"></select>
+          <p id="save-counts"></p>
+          <div class="controls">
+            <button value="cancel">Cancel</button
+            ><button id="confirm" type="button" class="primary">
+              Save new links
+            </button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="edit-dialog">
+        <form id="edit-form">
+          <h2 id="edit-title">Change folder</h2>
+          <label for="folder-name">Folder name</label
+          ><input
+            id="folder-name"
+            list="names"
+            required
+            maxlength="200"
+          /><datalist id="names"></datalist>
+          <div class="controls">
+            <button id="cancel-edit" type="button">Cancel</button
+            ><button class="primary">Apply</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="studio.mjs"></script>
+  </body>
+</html>

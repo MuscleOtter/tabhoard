@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "kind": "tabs",
+  "records": [
+    {"id":"t1","window":"Studio","index":0,"title":"Exploded-view drawing","url":"https://example.org/chair/drawing","group":"Chair repair","pinned":false,"proposedFolder":["Chair repair","Instructions"]},
+    {"id":"t2","window":"Studio","index":1,"title":"M6 screw dimensions","url":"https://example.org/hardware/m6","group":"Chair repair","pinned":false,"proposedFolder":["Chair repair","Parts"]},
+    {"id":"t3","window":"Shopping","index":0,"title":"M6 screw dimensions","url":"https://example.org/hardware/m6","group":"Saturday errands","pinned":true,"proposedFolder":["Saturday errands"]},
+    {"id":"t4","window":"Shopping","index":1,"title":"Browser settings","url":"chrome://settings/","group":null,"pinned":false}
+  ]
+}
